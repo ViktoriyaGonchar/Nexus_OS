@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat - NexusOS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-chat-dots"></i> Chat Rooms</h1>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'chat:create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> New Room
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="list-group">
+            {% for room in rooms %}
+            <a href="{% url 'chat:detail' room.pk %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        <i class="bi bi-{% if room.room_type == 'direct' %}person{% elif room.room_type == 'channel' %}megaphone{% else %}people{% endif %}"></i>
+                        {{ room.name }}
+                    </h5>
+                    <small>{{ room.updated_at|timesince }} ago</small>
+                </div>
+                <p class="mb-1">{{ room.description|truncatewords:15|default:"No description" }}</p>
+                <small>
+                    <span class="badge bg-secondary">{{ room.get_room_type_display }}</span>
+                    {% if room.is_private %}<span class="badge bg-warning">Private</span>{% endif %}
+                </small>
+            </a>
+            {% empty %}
+            <div class="list-group-item text-center text-muted">No chat rooms found. Create one to get started!</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Panel - NexusOS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-shield-check"></i> Admin Panel</h1>
+        <p class="text-muted">System administration and monitoring</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people"></i> Users</h5>
+                <h2>{{ total_users }}</h2>
+                <p class="mb-0">{{ active_users }} active</p>
+                <a href="{% url 'nexus_admin:user_list' %}" class="text-white text-decoration-none">Manage →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-check-square"></i> Tasks</h5>
+                <h2>{{ total_tasks }}</h2>
+                <a href="{% url 'nexus_admin:model_list' 'tasks' 'Task' %}" class="text-white text-decoration-none">View →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-file-text"></i> Documents</h5>
+                <h2>{{ total_documents }}</h2>
+                <a href="{% url 'nexus_admin:model_list' 'documents' 'Document' %}" class="text-white text-decoration-none">View →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-cash-coin"></i> Transactions</h5>
+                <h2>{{ total_transactions }}</h2>
+                <a href="{% url 'nexus_admin:model_list' 'finances' 'Transaction' %}" class="text-white text-decoration-none">View →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activities</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                <ul class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <li class="list-group-item">
+                        <strong>{{ activity.user.username }}</strong> - {{ activity.action }}
+                        <small class="text-muted float-end">{{ activity.created_at|timesince }} ago</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No recent activities.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-tools"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'nexus_admin:user_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-people"></i> Manage Users
+                    </a>
+                    <a href="{% url 'nexus_admin:logs' %}" class="btn btn-outline-info">
+                        <i class="bi bi-file-text"></i> View Logs
+                    </a>
+                    <a href="{% url 'nexus_admin:health' %}" class="btn btn-outline-success">
+                        <i class="bi bi-heart-pulse"></i> Health Check
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

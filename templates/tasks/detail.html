@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ task.title }} - NexusOS{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Tasks
+        </a>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'tasks:update' task.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>{{ task.title }}</h3>
+            </div>
+            <div class="card-body">
+                <p>{{ task.description|linebreaks }}</p>
+                <div class="mt-3">
+                    <span class="badge bg-priority-{{ task.priority }} me-2">{{ task.get_priority_display }}</span>
+                    <span class="badge bg-status-{{ task.status }}">{{ task.get_status_display }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5>Comments</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <textarea class="form-control" name="content" rows="3" placeholder="Add a comment..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Add Comment</button>
+                </form>
+                
+                {% for comment in comments %}
+                <div class="border-bottom pb-3 mb-3">
+                    <strong>{{ comment.author.username }}</strong>
+                    <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                    <p class="mt-2 mb-0">{{ comment.content|linebreaks }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted">No comments yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Creator:</strong> {{ task.creator.username }}</p>
+                <p><strong>Assignee:</strong> {{ task.assignee.username|default:"Unassigned" }}</p>
+                <p><strong>Due Date:</strong> {{ task.due_date|date:"M d, Y H:i"|default:"—" }}</p>
+                <p><strong>Created:</strong> {{ task.created_at|date:"M d, Y" }}</p>
+                {% if task.tags %}
+                <p><strong>Tags:</strong> {{ task.tags }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

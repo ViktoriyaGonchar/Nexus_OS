@@ -1,0 +1,6 @@
+# Production Dependencies
+-r requirements.txt
+
+# Production-specific (if any additional packages needed)
+# Remove development tools from here
+

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Files - NexusOS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-folder"></i> Files</h1>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'files:upload' %}" class="btn btn-primary">
+            <i class="bi bi-upload"></i> Upload File
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="Search..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if category_filter == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="file_type">
+                    <option value="">All Types</option>
+                    <option value="pdf" {% if file_type_filter == 'pdf' %}selected{% endif %}>PDF</option>
+                    <option value="doc" {% if file_type_filter == 'doc' %}selected{% endif %}>DOC</option>
+                    <option value="xls" {% if file_type_filter == 'xls' %}selected{% endif %}>XLS</option>
+                    <option value="jpg" {% if file_type_filter == 'jpg' %}selected{% endif %}>JPG</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary">Filter</button>
+            </div>
+        </form>
+        
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Category</th>
+                    <th>Uploaded</th>
+                    <th>Downloads</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td>{{ file.name }}</td>
+                    <td><span class="badge bg-secondary">{{ file.file_type|upper }}</span></td>
+                    <td>{{ file.size_display }}</td>
+                    <td>{{ file.category.name|default:"—" }}</td>
+                    <td>{{ file.created_at|date:"M d, Y" }}</td>
+                    <td>{{ file.download_count }}</td>
+                    <td>
+                        <a href="{% url 'files:download' file.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        <a href="{% url 'files:delete' file.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No files found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if files.has_other_pages %}
+        <nav aria-label="Page navigation" class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if files.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ files.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ files.number }} of {{ files.paginator.num_pages }}</span></li>
+                {% if files.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ files.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

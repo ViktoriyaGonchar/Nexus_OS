@@ -234,3 +234,5 @@ NexusOS Development Team
 ---
 
 **NexusOS** - Единая платформа цифрового рабочего пространства для современных команд.
+
+Made by Viktoriya Gonchar
